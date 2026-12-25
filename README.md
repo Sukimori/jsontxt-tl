@@ -11,7 +11,7 @@ A minimalist web tool for translating `.txt` and `.json` files directly in the b
 
 ## Usage
 
-1. Open the live app: [Text & JSON Translator](https://sukimori.github.io/jsontxt-tl/)
+1. Open the live app: [Text & JSON Translator](https://dmaswinata.github.io/jsontxt-tl/)
 2. Upload a `.txt` or `.json` file (max 5 MB).
 3. Select the input and output languages.
 4. Click translate, then copy the result or download the translated file (`{lang}_{filename}.{ext}`).
