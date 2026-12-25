@@ -1,1 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Text &amp; JSON Translator</title>
+  <meta name="description" content="Terjemahkan file TXT dan JSON dengan mudah, cepat, dan langsung di browser." />
 
+  <!-- Stylesheets (urutan: theme -> main -> style) -->
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">文</div>
+        <div>
+          <h1>Text &amp; JSON Translator</h1>
+          <p class="subtitle">Simple file translation tool</p>
+        </div>
+      </div>
+      <button
+        id="themeToggle"
+        class="icon-btn"
+        type="button"
+        title="Ganti tema terang/gelap"
+        aria-label="Ganti tema"
+      >◐</button>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h2>Translate your files.</h2>
+        <p>Terjemahkan file TXT dan JSON dengan mudah dan cepat.</p>
+      </div>
+
+      <!-- 01. Upload File -->
+      <section class="card" aria-labelledby="section-upload">
+        <h3 id="section-upload" class="section-title">01. Upload file</h3>
+
+        <div
+          id="dropzone"
+          class="dropzone"
+          tabindex="0"
+          role="button"
+          aria-label="Pilih file TXT atau JSON"
+        >
+          <div class="arrow" aria-hidden="true">↑</div>
+          <p><strong>Drag &amp; drop file di sini</strong> atau klik untuk memilih file (.txt, .json)</p>
+          <p class="hint">Maksimal ukuran file: 5 MB</p>
+          <input
+            id="fileInput"
+            type="file"
+            accept=".txt,.json,text/plain,application/json"
+            hidden
+          />
+        </div>
+
+        <div id="fileInfo" class="file-info">
+          <div class="file-meta-wrap">
+            <span id="fileName" class="file-name"></span>
+            <span id="fileSub" class="file-sub"></span>
+          </div>
+          <button
+            id="clearFileBtn"
+            class="icon-btn icon-btn--sm"
+            type="button"
+            title="Hapus file"
+            aria-label="Hapus file"
+          >×</button>
+        </div>
+      </section>
+
+      <!-- 02. Language Settings -->
+      <section class="card" aria-labelledby="section-settings">
+        <h3 id="section-settings" class="section-title">02. Language settings</h3>
+
+        <div class="lang-grid">
+          <div class="field">
+            <label for="sourceLang">Bahasa sumber</label>
+            <select id="sourceLang"></select>
+          </div>
+
+          <button
+            id="swapBtn"
+            class="icon-btn"
+            type="button"
+            title="Tukar bahasa"
+            aria-label="Tukar bahasa"
+          >⇄</button>
+
+          <div class="field">
+            <label for="targetLang">Bahasa target</label>
+            <select id="targetLang"></select>
+          </div>
+        </div>
+
+        <div class="options-grid">
+          <div class="field">
+            <label for="apiEmail">Email MyMemory (opsional)</label>
+            <input
+              id="apiEmail"
+              type="email"
+              placeholder="nama@email.com"
+              autocomplete="email"
+            />
+            <p class="hint">Email dapat digunakan sebagai parameter <code>de</code> untuk layanan MyMemory.</p>
+          </div>
+
+          <div class="field">
+            <label for="requestDelay">Jeda antar request</label>
+            <select id="requestDelay">
+              <option value="500">500 ms</option>
+              <option value="1000" selected>1000 ms</option>
+              <option value="1500">1500 ms</option>
+              <option value="2000">2000 ms</option>
+            </select>
+            <p class="hint">Jeda membantu mengurangi risiko rate limit.</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="translateBtn" class="primary" type="button" disabled>Translate file →</button>
+          <button id="cancelBtn" type="button" hidden>Batal</button>
+          <label class="checkbox-label">
+            <input id="autoDownload" type="checkbox" checked />
+            Download otomatis setelah selesai
+          </label>
+        </div>
+
+        <div id="progressSection" class="progress-section">
+          <div class="progress-head">
+            <strong id="progressLabel">Translating...</strong>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <p id="progressDetail" class="hint">Menyiapkan...</p>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- 03. Translation Preview -->
+      <section class="card" aria-labelledby="section-preview">
+        <div class="preview-head">
+          <h3 id="section-preview" class="section-title section-title--flush">03. Translation preview</h3>
+          <div class="preview-actions">
+            <button id="copyBtn" type="button" disabled>Copy result</button>
+            <button id="downloadBtn" type="button" disabled>↓ Download</button>
+          </div>
+        </div>
+
+        <div class="preview-grid">
+          <div class="preview-pane">
+            <div class="preview-pane-title">
+              <span>Original file</span>
+              <span id="origMeta" class="pane-meta"></span>
+            </div>
+            <pre id="originalPreview">Belum ada file dipilih.</pre>
+          </div>
+
+          <div class="preview-pane">
+            <div class="preview-pane-title">
+              <span>Translated result</span>
+              <span id="outMeta" class="pane-meta"></span>
+            </div>
+            <pre id="translatedPreview">Hasil terjemahan akan muncul di sini.</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      Text &amp; JSON Translator · Powered by MyMemory API · GitHub Pages Ready
+    </footer>
+  </div>
+
+  <!-- Entry Point (ES Module) -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
